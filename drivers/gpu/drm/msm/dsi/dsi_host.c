@@ -2660,7 +2660,7 @@ void msm_dsi_host_reset_phy(struct mipi_dsi_host *host)
 	struct msm_dsi_host *msm_host = to_msm_dsi_host(host);
 
 	DBG("");
-	if (msm_host->splash)
+	if (msm_host->boot_stream)
 		return;
 	dsi_write(msm_host, REG_DSI_PHY_RESET, DSI_PHY_RESET_RESET);
 	/* Make sure fully reset */
@@ -2859,12 +2859,8 @@ int msm_dsi_host_power_on(struct mipi_dsi_host *host,
 		/* The link clocks and the power are this power-on's from here. */
 		msm_dsi_host_drop_boot_stream(host);
 	} else {
-		if (msm_host->splash) {
-			msm_host->splash = false;
-			dsi_write(msm_host, REG_DSI_CLK_CTRL, DSI_CLK_CTRL_ENABLE_CLKS);
-		} else {
-			dsi_sw_reset(msm_host);
-		}
+		msm_host->splash = false;
+		dsi_sw_reset(msm_host);
 		dsi_ctrl_enable(msm_host, phy_shared_timings, phy);
 	}
 
